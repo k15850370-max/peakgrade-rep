@@ -1,0 +1,12 @@
+export type Screen =
+    | 'home'
+    | 'gpa'
+    | 'cgpa'
+    | 'grade'
+    | 'timer'
+    | 'motivation'
+    | 'profile'
+    | 'personalInfo'
+    | 'statistics'
+    | 'history'
+    | 'customerCare'
