@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { addHistoryEntry } from '../history'
 
 export default function GradePredictorScreen() {
     const [currentCGPA, setCurrentCGPA] = useState('3.60')
@@ -25,6 +26,22 @@ export default function GradePredictorScreen() {
     const toX = (i: number) => (i / 7) * svgWidth
     const toY = (v: number) => svgHeight - ((v - minY) / (maxY - minY)) * svgHeight
     const polyline = points.map((v, i) => `${toX(i)},${toY(v)}`).join(' ')
+
+    useEffect(() => {
+        const timer = window.setTimeout(() => {
+            addHistoryEntry({
+                type: 'Grade Predictor',
+                result: predicted.toFixed(2),
+                semester: `${remainingSemesters} semester${remainingSemesters === '1' ? '' : 's'} left`,
+                courses: null,
+                icon: '📈',
+                color: '#fbbf24',
+                description: `Target ${expectedGrade} GPA per semester`,
+            })
+        }, 600)
+
+        return () => window.clearTimeout(timer)
+    }, [predicted, remainingSemesters, expectedGrade])
 
     return (
         <div className="flex flex-col lg:flex-row gap-6 px-4 sm:px-6 py-6 h-full overflow-y-auto">

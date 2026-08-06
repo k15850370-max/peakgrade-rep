@@ -12,6 +12,7 @@ import {
 } from 'firebase/auth'
 import { auth } from '../firebase'
 import PeakGradeBg from '../components/PeakGradeBg'
+import AppIcon from '../components/AppIcon'
 
 /* ── SVG icons ───────────────────────────────────────────── */
 function GoogleIcon() {
@@ -44,6 +45,20 @@ function PhoneIcon() {
 /* ── Types ───────────────────────────────────────────────── */
 type Tab = 'login' | 'register'
 type PhoneStep = 'input' | 'otp'
+
+type Country = {
+    code: string
+    name: string
+    dial_code: string
+    flag: string
+}
+
+const countryList: Country[] = [
+    { code: 'NG', name: 'Nigeria', dial_code: '+234', flag: '🇳🇬' },
+    { code: 'US', name: 'United States', dial_code: '+1', flag: '🇺🇸' },
+    { code: 'GB', name: 'United Kingdom', dial_code: '+44', flag: '🇬🇧' },
+    { code: 'CA', name: 'Canada', dial_code: '+1', flag: '🇨🇦' },
+]
 
 /* ── Input component ─────────────────────────────────────── */
 function AuthInput({ label, type, value, onChange, placeholder, icon }: {
@@ -106,6 +121,9 @@ export default function AuthScreen() {
     const [password, setPassword] = useState('')
     const [name, setName] = useState('')
     const [phone, setPhone] = useState('')
+    const [selectedCountry, setSelectedCountry] = useState<Country>(
+        countryList.find(c => c.code === 'NG') ?? countryList[0]
+    )
     const [otp, setOtp] = useState('')
     const [phoneStep, setPhoneStep] = useState<PhoneStep>('input')
     const [showPhone, setShowPhone] = useState(false)
@@ -125,6 +143,11 @@ export default function AuthScreen() {
         if (msg.includes('invalid-email')) return 'Please enter a valid email address.'
         if (msg.includes('too-many-requests')) return 'Too many attempts. Please try again later.'
         if (msg.includes('network-request-failed')) return 'Network error. Check your connection.'
+        if (msg.includes('operation-not-allowed')) return 'This authentication method is not enabled in Firebase. Enable Phone or Apple in the Firebase console.'
+        if (msg.includes('billing-not-enabled')) return 'Phone auth requires Firebase billing to be enabled. Enable Blaze or use a test phone number in Firebase Auth.'
+        if (msg.includes('app-not-authorized')) return 'This app is not authorized for this auth method. Check Firebase authorized domains.'
+        if (msg.includes('invalid-verification-code')) return 'The OTP code is invalid. Please enter the code sent to your phone.'
+        if (msg.includes('invalid-verification-id')) return 'The verification session expired. Try sending the OTP again.'
         if (msg.includes('configuration-not-found') || msg.includes('demo-')) return '⚙️ Firebase not configured yet — add your credentials to .env'
         if (msg) return msg.replace('Firebase: ', '').replace(/ \(auth\/.*\)\.?$/, '')
         return 'An unexpected authentication error occurred.'
@@ -180,7 +203,11 @@ export default function AuthScreen() {
     /* ── Phone ──── */
     const initRecaptcha = () => {
         if (!recaptchaRef.current && recaptchaDivRef.current) {
-            recaptchaRef.current = new RecaptchaVerifier(auth, recaptchaDivRef.current, { size: 'invisible' })
+            recaptchaRef.current = new RecaptchaVerifier(auth, recaptchaDivRef.current, {
+                size: 'invisible',
+                callback: () => { /* reCAPTCHA solved */ },
+                'expired-callback': () => { recaptchaRef.current?.clear(); recaptchaRef.current = null },
+            })
         }
     }
 
@@ -188,10 +215,11 @@ export default function AuthScreen() {
         clearMsg(); setLoading(true)
         try {
             initRecaptcha()
-            const formatted = phone.startsWith('+') ? phone : `+${phone}`
+            const cleaned = phone.replace(/\D/g, '')
+            const formatted = phone.trim().startsWith('+') ? phone.trim() : `${selectedCountry.dial_code}${cleaned}`
             confirmRef.current = await signInWithPhoneNumber(auth, formatted, recaptchaRef.current!)
             setPhoneStep('otp')
-            setSuccess('OTP sent to your phone 📱')
+            setSuccess(`OTP sent to ${formatted} 📱`)
         } catch (e: unknown) {
             console.error('Phone auth initiate error:', e)
             const message = (e as { message?: string }).message ?? ''
@@ -233,7 +261,7 @@ export default function AuthScreen() {
                         className="w-16 h-16 rounded-2xl flex items-center justify-center mb-3"
                         style={{ background: 'linear-gradient(135deg,#7c3aed,#2563eb)', boxShadow: '0 8px 24px rgba(124,58,237,0.4)' }}
                     >
-                        <span style={{ fontSize: 32 }}>🎓</span>
+                        <AppIcon size={32} variant="square" />
                     </div>
                     <h1 className="text-white font-bold text-2xl tracking-tight">
                         Peak<span style={{ color: '#fbbf24' }}>Grade</span>
@@ -263,10 +291,44 @@ export default function AuthScreen() {
                         <>
                             {phoneStep === 'input' ? (
                                 <>
-                                    <AuthInput label="Phone Number (with country code)" type="tel"
-                                        value={phone} onChange={setPhone} placeholder="+234 800 000 0000" icon="📞" />
+                                    <div>
+                                        <label className="text-[#6b7a8d] text-[10px] uppercase tracking-wider mb-1.5 block">Phone Number</label>
+                                        <div className="flex gap-2">
+                                            <div className="flex-shrink-0 rounded-xl overflow-hidden border border-white/10" style={{ backgroundColor: 'rgba(26,34,53,0.85)' }}>
+                                                <select
+                                                    value={selectedCountry.code}
+                                                    onChange={e => {
+                                                        const country = countryList.find(c => c.code === e.target.value)
+                                                        if (country) setSelectedCountry(country)
+                                                    }}
+                                                    className="h-full min-w-[120px] bg-transparent px-3 py-3 text-sm text-white outline-none"
+                                                >
+                                                    {countryList.map(country => (
+                                                        <option key={country.code} value={country.code}>
+                                                            {`${country.flag} ${country.name} ${country.dial_code}`}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </div>
+                                            <div className="flex-1">
+                                                <input
+                                                    type="tel"
+                                                    inputMode="tel"
+                                                    value={phone}
+                                                    onChange={e => setPhone(e.target.value)}
+                                                    placeholder="800 000 0000"
+                                                    className="w-full rounded-xl pl-4 pr-4 py-3.5 text-white text-sm outline-none"
+                                                    style={{
+                                                        backgroundColor: 'rgba(26,34,53,0.85)',
+                                                        border: '1px solid rgba(42,58,74,0.8)',
+                                                        backdropFilter: 'blur(8px)',
+                                                    }}
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
                                     <div ref={recaptchaDivRef} />
-                                    <button onClick={sendOTP} disabled={phone.length < 7 || loading}
+                                    <button onClick={sendOTP} disabled={phone.replace(/\D/g, '').length < 7 || loading}
                                         className="w-full py-3.5 rounded-2xl font-bold text-sm mt-1 disabled:opacity-50 transition-opacity hover:opacity-90"
                                         style={{ background: 'linear-gradient(90deg,#7c3aed,#2563eb)', color: '#fff' }}>
                                         {loading ? 'Sending OTP…' : 'Send OTP'}
@@ -337,6 +399,9 @@ export default function AuthScreen() {
                                 <SocialBtn onClick={handleApple} label="Apple" icon={<AppleIcon />} disabled={loading} />
                                 <SocialBtn onClick={() => { clearMsg(); setShowPhone(true) }} label="Phone" icon={<PhoneIcon />} disabled={loading} />
                             </div>
+                            <p className="text-[#6b7a8d] text-[11px] leading-snug mt-2">
+                                Note: Google login works without extra developer setup. Phone login needs Firebase Phone auth enabled and either billing or a Firebase test number. Apple login also requires Firebase Apple provider setup and Apple Developer credentials.
+                            </p>
                         </>
                     )}
 

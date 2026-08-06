@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { addHistoryEntry } from '../history'
 
 export default function CGPACalculatorScreen() {
     const [prevCGPA, setPrevCGPA] = useState('3.80')
@@ -17,6 +18,22 @@ export default function CGPACalculatorScreen() {
 
     const cgpaLabel = cgpa >= 4.0 ? 'Great job! You are doing well! 🌟'
         : cgpa >= 3.5 ? 'Well done! Keep it up! 💪' : 'Keep pushing forward! 📚'
+
+    useEffect(() => {
+        const timer = window.setTimeout(() => {
+            addHistoryEntry({
+                type: 'CGPA Calculation',
+                result: cgpa.toFixed(2),
+                semester: 'Cumulative',
+                courses: null,
+                icon: '🎓',
+                color: '#34d399',
+                description: 'Updated cumulative grade point average',
+            })
+        }, 600)
+
+        return () => window.clearTimeout(timer)
+    }, [cgpa, prevCGPA, prevUnits, currentGPA, currentUnits])
 
     const fields = [
         { label: 'Previous CGPA', value: prevCGPA, setter: setPrevCGPA, step: '0.01', max: '4' },

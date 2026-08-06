@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { type User, onAuthStateChanged } from 'firebase/auth'
 import { auth } from '../firebase'
+import { initializeProfileFromAuth } from '../profileData'
+import { saveProfileName } from '../profileName'
 
 interface AuthContextValue {
     user: User | null
@@ -14,7 +16,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const [loading, setLoading] = useState(true)
 
     useEffect(() => {
-        const unsub = onAuthStateChanged(auth, u => { setUser(u); setLoading(false) })
+        const unsub = onAuthStateChanged(auth, async u => {
+            setUser(u)
+            const fallbackName = u?.displayName?.trim() || u?.email?.split('@')[0]?.trim() || 'User'
+            saveProfileName(u?.uid, fallbackName)
+            if (u) {
+                await initializeProfileFromAuth(u)
+            }
+            setLoading(false)
+        })
         return unsub
     }, [])
 

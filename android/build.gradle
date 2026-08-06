@@ -12,16 +12,20 @@ buildscript {
          // Import the BoM for the Firebase platform
         implementation(platform("com.google.firebase:firebase-bom:34.16.0"))
 
-        // Add the dependency for the Firebase Authentication library
-        // When using the BoM, you don't specify versions in Firebase library dependencies
-        implementation("com.google.firebase:firebase-auth")
-
-        // Also add the dependency for the Google Play services library and specify its version
-        implementation("com.google.android.gms:play-services-auth:21.6.0")
-            // NOTE: Do not place your application dependencies here; they belong
-            // in the individual module build.gradle files
 
             id 'com.google.gms.google-services' version '4.5.0' apply false
+
+              // FirebaseUI for Firebase Realtime Database
+            implementation 'com.firebaseui:firebase-ui-database:10.0.0-beta02'
+
+            // FirebaseUI for Cloud Firestore
+            implementation 'com.firebaseui:firebase-ui-firestore:10.0.0-beta02'
+
+            // FirebaseUI for Firebase Auth
+            implementation 'com.firebaseui:firebase-ui-auth:10.0.0-beta02'
+
+            // FirebaseUI for Cloud Storage
+            implementation 'com.firebaseui:firebase-ui-storage:10.0.0-beta02'
     }
 }
 

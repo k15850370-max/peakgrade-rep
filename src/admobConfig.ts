@@ -1,0 +1,31 @@
+const TEST_APP_ID = 'ca-app-pub-3940256099942544~3347511713'
+
+const TEST_BANNER_ANDROID = 'ca-app-pub-3940256099942544/6300978111'
+const TEST_BANNER_IOS = 'ca-app-pub-3940256099942544/2934735716'
+const TEST_INTERSTITIAL = 'ca-app-pub-3940256099942544/1033173712'
+
+const getEnvValue = (key: string) => {
+    const value = import.meta.env?.[key]
+    return typeof value === 'string' ? value.trim() : ''
+}
+
+export const ADMOB_APP_ID = getEnvValue('VITE_ADMOB_APP_ID') || TEST_APP_ID
+
+export const ADMOB_ANDROID_BANNER_AD_UNIT_ID =
+    getEnvValue('VITE_ADMOB_ANDROID_BANNER_AD_UNIT_ID') || TEST_BANNER_ANDROID
+
+export const ADMOB_IOS_BANNER_AD_UNIT_ID =
+    getEnvValue('VITE_ADMOB_IOS_BANNER_AD_UNIT_ID') || TEST_BANNER_IOS
+
+export const ADMOB_ANDROID_INTERSTITIAL_AD_UNIT_ID =
+    getEnvValue('VITE_ADMOB_ANDROID_INTERSTITIAL_AD_UNIT_ID') || TEST_INTERSTITIAL
+
+export const ADMOB_IOS_INTERSTITIAL_AD_UNIT_ID =
+    getEnvValue('VITE_ADMOB_IOS_INTERSTITIAL_AD_UNIT_ID') || TEST_INTERSTITIAL
+
+export const SHOULD_USE_TEST_ADS =
+    !getEnvValue('VITE_ADMOB_APP_ID') ||
+    !getEnvValue('VITE_ADMOB_ANDROID_BANNER_AD_UNIT_ID') ||
+    !getEnvValue('VITE_ADMOB_IOS_BANNER_AD_UNIT_ID') ||
+    !getEnvValue('VITE_ADMOB_ANDROID_INTERSTITIAL_AD_UNIT_ID') ||
+    !getEnvValue('VITE_ADMOB_IOS_INTERSTITIAL_AD_UNIT_ID')

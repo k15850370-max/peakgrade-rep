@@ -2,18 +2,24 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CLIENT_ID</key>
+	<string>572151384789-5pmjpomlrthfnmuq1dndndet6gnh6fa8.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.572151384789-5pmjpomlrthfnmuq1dndndet6gnh6fa8</string>
+	<key>ANDROID_CLIENT_ID</key>
+	<string>572151384789-v89qvgajab08kam662ta4alj7ehddgbh.apps.googleusercontent.com</string>
 	<key>API_KEY</key>
-	<string>AIzaSyANBSQNlUuR1n9ggr-Sx4iaAFLA9eiQWoU</string>
+	<string>AIzaSyCAmSeZ2dSCeulKgJBF8M-7YZ8IwtXsUDo</string>
 	<key>GCM_SENDER_ID</key>
-	<string>917148728222</string>
+	<string>572151384789</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
 	<string>com.peakgrade.app</string>
 	<key>PROJECT_ID</key>
-	<string>peakgrade-7e781</string>
+	<string>peakgrade-e3089</string>
 	<key>STORAGE_BUCKET</key>
-	<string>peakgrade-7e781.firebasestorage.app</string>
+	<string>peakgrade-e3089.firebasestorage.app</string>
 	<key>IS_ADS_ENABLED</key>
 	<false></false>
 	<key>IS_ANALYTICS_ENABLED</key>
@@ -25,6 +31,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:917148728222:ios:ed5b877a41f97cec4ff48f</string>
+	<string>1:572151384789:ios:4ae99bc6cfc37b6e43305c</string>
 </dict>
 </plist>

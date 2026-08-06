@@ -1,3 +1,7 @@
+import { useEffect, useMemo, useState } from 'react'
+import { useAuth } from '../context/AuthContext'
+import { getProfileData } from '../profileData'
+import { getResolvedProfileName } from '../profileName'
 import type { Screen } from '../types'
 
 interface Tile {
@@ -17,6 +21,21 @@ const TILES: Tile[] = [
 interface Props { onNavigate: (s: Screen) => void }
 
 export default function ProfileScreen({ onNavigate }: Props) {
+    const { user } = useAuth()
+    const profileName = useMemo(() => getResolvedProfileName(user, 'User'), [user])
+    const [refreshKey, setRefreshKey] = useState(0)
+    const profile = useMemo(() => getProfileData(user?.uid, profileName, user?.email || ''), [user?.uid, profileName, user?.email, refreshKey])
+
+    useEffect(() => {
+        const handler = () => setRefreshKey(k => k + 1)
+        window.addEventListener('peakgrade-profile-updated', handler)
+        return () => window.removeEventListener('peakgrade-profile-updated', handler)
+    }, [])
+
+    const profileDetails = [profile.level, profile.department, profile.university]
+        .filter(Boolean)
+        .join(' · ') || 'Update your profile to complete details'
+
     return (
         <div className="flex flex-col px-4 sm:px-6 py-6 gap-5 overflow-y-auto h-full">
 
@@ -36,17 +55,21 @@ export default function ProfileScreen({ onNavigate }: Props) {
                     >★</div>
                 </div>
                 <div className="flex-1">
-                    <h2 className="text-white font-bold text-lg sm:text-xl">Joshua Emmanuel</h2>
-                    <p className="text-[#6b7a8d] text-xs mt-0.5">400 Level · Computer Science · University of Lagos</p>
+                    <h2 className="text-white font-bold text-lg sm:text-xl">{profileName}</h2>
+                    <p className="text-[#6b7a8d] text-xs mt-0.5">{profileDetails}</p>
                     <div
                         className="inline-flex items-center gap-1 mt-2 px-2 py-0.5 rounded-full text-[10px] font-semibold"
                         style={{ backgroundColor: '#fbbf2418', border: '1px solid #fbbf2440', color: '#fbbf24' }}
-                    >★ Premium Member</div>
+                    >★ Beginner Scholar</div>
                 </div>
 
                 {/* Stats inline on md+ */}
                 <div className="flex gap-6 sm:gap-8 sm:ml-auto mt-3 sm:mt-0">
-                    {[{ label: 'GPA', value: '4.21' }, { label: 'CGPA', value: '4.02' }, { label: 'Sem', value: '7th' }].map(s => (
+                    {[
+                        { label: 'GPA', value: profile.currentGpa !== null ? profile.currentGpa.toFixed(2) : '—' },
+                        { label: 'CGPA', value: profile.cgpa !== null ? profile.cgpa.toFixed(2) : '—' },
+                        { label: 'Sem', value: profile.latestSemester || '—' },
+                    ].map(s => (
                         <div key={s.label} className="text-center">
                             <p className="text-[#fbbf24] font-bold text-lg">{s.value}</p>
                             <p className="text-[#6b7a8d] text-[10px]">{s.label}</p>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import PeakGradeBg from '../components/PeakGradeBg'
+import AppIcon from '../components/AppIcon'
 
 interface Props { onDone: () => void }
 
@@ -38,7 +39,7 @@ export default function SplashScreen({ onDone }: Props) {
                         boxShadow: '0 0 0 1px rgba(251,191,36,0.3), 0 20px 60px rgba(124,58,237,0.4), 0 0 80px rgba(251,191,36,0.15)',
                     }}
                 >
-                    <span style={{ fontSize: 56 }}>🎓</span>
+                    <AppIcon size={56} variant="square" />
                 </div>
 
                 {/* Wordmark */}

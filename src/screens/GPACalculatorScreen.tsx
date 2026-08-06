@@ -1,4 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { addHistoryEntry } from '../history'
+import { getProfileData, saveGpaRecord } from '../profileData'
+import { useAuth } from '../context/AuthContext'
 
 const GRADE_POINTS: Record<string, number> = {
   A: 4.0, 'A-': 3.7, 'B+': 3.3, B: 3.0, 'B-': 2.7,
@@ -17,8 +20,10 @@ const defaultCourses: Course[] = [
 ]
 
 export default function GPACalculatorScreen() {
+  const { user } = useAuth()
   const [semester, setSemester] = useState('2024/2025 – Semester 1')
   const [courses, setCourses] = useState<Course[]>(defaultCourses)
+  const [loadedSemester, setLoadedSemester] = useState(false)
 
   const gpa = (() => {
     const pts = courses.reduce((s, c) => s + c.units * (GRADE_POINTS[c.grade] ?? 0), 0)
@@ -33,6 +38,46 @@ export default function GPACalculatorScreen() {
   const remove = (i: number) => setCourses(p => p.filter((_, idx) => idx !== i))
 
   const gpaLabel = gpa >= 3.7 ? 'Excellent! Keep it up 🚀' : gpa >= 3.0 ? 'Good work! Keep pushing 💪' : 'Keep striving for more! 📚'
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      addHistoryEntry({
+        type: 'GPA Calculation',
+        result: gpa.toFixed(2),
+        semester,
+        courses: courses.length,
+        icon: '🧮',
+        color: '#818cf8',
+        description: `${courses.length} course${courses.length === 1 ? '' : 's'} tracked`,
+      })
+    }, 600)
+
+    return () => window.clearTimeout(timer)
+  }, [gpa, semester, courses.length])
+
+  useEffect(() => {
+    if (!user) return
+
+    const savedProfile = getProfileData(user.uid, user.displayName ?? 'User', user.email ?? '')
+    const savedRecord = savedProfile.gpaRecords[semester]
+
+    if (savedRecord) {
+      setCourses(savedRecord.courses)
+    } else if (!loadedSemester) {
+      setCourses(defaultCourses)
+    }
+
+    setLoadedSemester(true)
+  }, [semester, user])
+
+  useEffect(() => {
+    if (!user || !loadedSemester) return
+    const timer = window.setTimeout(() => {
+      void saveGpaRecord(user.uid, semester, courses)
+    }, 500)
+
+    return () => window.clearTimeout(timer)
+  }, [courses, semester, user, loadedSemester])
 
   return (
     <div className="flex flex-col lg:flex-row gap-6 px-4 sm:px-6 py-6 h-full overflow-y-auto lg:overflow-hidden">
@@ -50,7 +95,7 @@ export default function GPACalculatorScreen() {
               className="w-full rounded-xl px-4 py-3 text-white text-sm appearance-none pr-8 outline-none"
               style={{ backgroundColor: '#1a2235', border: '1px solid #2a3a4a' }}
             >
-              {['2024/2025 – Semester 1','2024/2025 – Semester 2','2023/2024 – Semester 1','2023/2024 – Semester 2'].map(s => <option key={s}>{s}</option>)}
+              {['2024/2025 – Semester 1', '2024/2025 – Semester 2', '2023/2024 – Semester 1', '2023/2024 – Semester 2'].map(s => <option key={s}>{s}</option>)}
             </select>
             <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6b7a8d] pointer-events-none">▾</span>
           </div>

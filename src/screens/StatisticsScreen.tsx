@@ -1,17 +1,12 @@
+import { useMemo } from 'react'
+import { useAuth } from '../context/AuthContext'
+import { getProfileData } from '../profileData'
+
 const semesters = [
     { label: '100L S1', gpa: 3.2 }, { label: '100L S2', gpa: 3.5 },
     { label: '200L S1', gpa: 3.7 }, { label: '200L S2', gpa: 3.6 },
     { label: '300L S1', gpa: 3.9 }, { label: '300L S2', gpa: 4.0 },
     { label: '400L S1', gpa: 4.21 },
-]
-
-const stats = [
-    { label: 'Current GPA', value: '4.21', icon: '📈', accent: '#34d399' },
-    { label: 'CGPA', value: '4.02', icon: '🎓', accent: '#818cf8' },
-    { label: 'Best Semester', value: '4.21', icon: '🏆', accent: '#fbbf24' },
-    { label: 'Total Units', value: '138', icon: '📚', accent: '#f472b6' },
-    { label: 'Courses Taken', value: '42', icon: '📋', accent: '#38bdf8' },
-    { label: 'Semesters Done', value: '7', icon: '📅', accent: '#a78bfa' },
 ]
 
 const distribution = [
@@ -22,6 +17,16 @@ const distribution = [
 ]
 
 export default function StatisticsScreen() {
+    const { user } = useAuth()
+    const profile = useMemo(() => getProfileData(user?.uid, 'User', user?.email || ''), [user?.uid, user?.email])
+    const stats = [
+        { label: 'Profile Completion', value: `${profile.progress.percent}%`, icon: '📈', accent: '#34d399' },
+        { label: 'Tools Used', value: `${profile.statistics.toolsUsed}`, icon: '🧰', accent: '#818cf8' },
+        { label: 'Tools Saved', value: `${profile.tools.length}`, icon: '💾', accent: '#fbbf24' },
+        { label: 'Status', value: profile.statistics.profileStatus, icon: '📚', accent: '#f472b6' },
+        { label: 'Last Update', value: profile.progress.lastUpdated ? new Date(profile.progress.lastUpdated).toLocaleDateString() : '—', icon: '📋', accent: '#38bdf8' },
+        { label: 'Progress', value: `${profile.progress.completedSteps}/${profile.progress.totalSteps}`, icon: '📅', accent: '#a78bfa' },
+    ]
     const svgW = 320; const svgH = 90; const pad = 20
     const step = (svgW - pad * 2) / (semesters.length - 1)
     const toX = (i: number) => pad + i * step

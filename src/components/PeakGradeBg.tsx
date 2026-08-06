@@ -139,10 +139,10 @@ export default function PeakGradeBg({ dim = false }: { dim?: boolean }) {
       <canvas
         ref={canvasRef}
         className="absolute inset-0 w-full h-full peakgrade-bg"
-        style={{ display: 'block' }}
+        style={{ display: 'block', pointerEvents: 'none' }}
       />
       <style>{`
-        .peakgrade-bg { min-height: 100vh; }
+        .peakgrade-bg { min-height: 100vh; pointer-events: none; }
         @media (max-width: 1024px) {
           .peakgrade-bg { top: -80px; height: calc(100% + 160px); }
         }

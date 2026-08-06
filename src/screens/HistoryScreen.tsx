@@ -1,25 +1,25 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { clearHistoryEntries, getHistoryEntries, type HistoryEntry } from '../history'
 
-const sessions = [
-    { date: 'Jul 18, 2025', type: 'GPA Calculation', result: '4.21', semester: '400L S1', courses: 6, icon: '🧮', color: '#818cf8' },
-    { date: 'Jul 15, 2025', type: 'CGPA Calculation', result: '4.02', semester: 'Cumulative', courses: null, icon: '🎓', color: '#34d399' },
-    { date: 'Jul 10, 2025', type: 'Grade Predictor', result: '4.18', semester: 'Predicted Final', courses: null, icon: '📈', color: '#fbbf24' },
-    { date: 'Jul 7, 2025', type: 'GPA Calculation', result: '4.00', semester: '300L S2', courses: 7, icon: '🧮', color: '#818cf8' },
-    { date: 'Jun 30, 2025', type: 'Study Session', result: '2h 15m', semester: 'Focus Mode', courses: null, icon: '⏱', color: '#f472b6' },
-    { date: 'Jun 22, 2025', type: 'GPA Calculation', result: '3.90', semester: '300L S1', courses: 8, icon: '🧮', color: '#818cf8' },
-    { date: 'Jun 15, 2025', type: 'CGPA Calculation', result: '3.87', semester: 'Cumulative', courses: null, icon: '🎓', color: '#34d399' },
-]
-
-const FILTERS = ['All', 'GPA', 'CGPA', 'Study']
+const FILTERS = ['All', 'GPA', 'CGPA', 'Study', 'Grade']
 
 export default function HistoryScreen() {
     const [filter, setFilter] = useState('All')
+    const [sessions, setSessions] = useState<HistoryEntry[]>([])
+
+    useEffect(() => {
+        const refresh = () => setSessions(getHistoryEntries())
+        refresh()
+        window.addEventListener('peakgrade-history-updated', refresh)
+        return () => window.removeEventListener('peakgrade-history-updated', refresh)
+    }, [])
 
     const filtered = sessions.filter(s => {
         if (filter === 'All') return true
-        if (filter === 'GPA') return s.type === 'GPA Calculation'
-        if (filter === 'CGPA') return s.type === 'CGPA Calculation'
-        if (filter === 'Study') return s.type === 'Study Session'
+        if (filter === 'GPA') return s.type.includes('GPA')
+        if (filter === 'CGPA') return s.type.includes('CGPA')
+        if (filter === 'Study') return s.type.includes('Study')
+        if (filter === 'Grade') return s.type.includes('Grade')
         return true
     })
 
@@ -75,6 +75,10 @@ export default function HistoryScreen() {
             )}
 
             <button
+                onClick={() => {
+                    clearHistoryEntries()
+                    setSessions([])
+                }}
                 className="w-full sm:w-auto sm:self-start rounded-2xl px-6 py-3 text-sm font-semibold"
                 style={{ backgroundColor: '#1a2235', border: '1px solid #dc262633', color: '#dc2626' }}
             >🗑 Clear History</button>

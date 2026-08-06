@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { addHistoryEntry } from '../history'
 
 const DURATIONS = { Focus: 25 * 60, Break: 5 * 60 }
 
@@ -27,6 +28,20 @@ export default function StudyTimerScreen() {
 
     const mins = String(Math.floor(secondsLeft / 60)).padStart(2, '0')
     const secs = String(secondsLeft % 60).padStart(2, '0')
+
+    useEffect(() => {
+        if (secondsLeft === 0 && running) {
+            addHistoryEntry({
+                type: 'Study Session',
+                result: mode === 'Focus' ? 'Focus session completed' : 'Break completed',
+                semester: mode,
+                courses: null,
+                icon: '⏱',
+                color: '#f472b6',
+                description: `${DURATIONS[mode] / 60} min session`,
+            })
+        }
+    }, [secondsLeft, running, mode])
 
     const radius = 110
     const circumference = 2 * Math.PI * radius

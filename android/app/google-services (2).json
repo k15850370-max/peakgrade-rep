@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "572151384789",
+    "project_id": "peakgrade-e3089",
+    "storage_bucket": "peakgrade-e3089.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:572151384789:android:c41228d02c86771a43305c",
+        "android_client_info": {
+          "package_name": "com.peakgrade.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "572151384789-v89qvgajab08kam662ta4alj7ehddgbh.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.peakgrade.app",
+            "certificate_hash": "a789e505c817a122ea906ea6eaa3d48b3a30ab18"
+          }
+        },
+        {
+          "client_id": "572151384789-6702gbnsru2hbsupp0m4baq4f35pd4jc.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD8jkm3kJc2SlR2By2Q6PZp8QNQGuoXTeM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "572151384789-6702gbnsru2hbsupp0m4baq4f35pd4jc.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "572151384789-5pmjpomlrthfnmuq1dndndet6gnh6fa8.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.peakgrade.app"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

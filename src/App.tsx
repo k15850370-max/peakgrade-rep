@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { signOut } from 'firebase/auth'
 import { auth } from './firebase'
 import { useAuth } from './context/AuthContext'
@@ -17,6 +17,11 @@ import StatisticsScreen from './screens/StatisticsScreen'
 import HistoryScreen from './screens/HistoryScreen'
 import CustomerCareScreen from './screens/CustomerCareScreen'
 import AdminPanel from './components/AdminPanel'
+import AdBanner from './components/AdBanner'
+import FullscreenAdModal from './components/FullscreenAdModal'
+import AppIcon from './components/AppIcon'
+import { initializeAds } from './admob'
+import { getResolvedProfileName } from './profileName'
 
 const SCREEN_TITLES: Record<Screen, string> = {
   home: 'PeakGrade',
@@ -68,8 +73,8 @@ const NAV_ITEMS: { id: Screen; label: string; icon: React.ReactNode }[] = [
 
 /* ── Sidebar (desktop) ────────────────────────────────────── */
 function Sidebar({
-  active, onNavigate, onAdmin, onSignOut, user,
-}: { active: Screen; onNavigate: (s: Screen) => void; onAdmin: () => void; onSignOut: () => void; user: import('firebase/auth').User | null }) {
+  active, onNavigate, onAdmin, onSignOut, user, profileName,
+}: { active: Screen; onNavigate: (s: Screen) => void; onAdmin: () => void; onSignOut: () => void; user: import('firebase/auth').User | null; profileName: string }) {
   const [hovered, setHovered] = useState<Screen | null>(null)
   const activeRoot = NAV_ROOT_SCREENS.includes(active) ? active : null
 
@@ -81,8 +86,7 @@ function Sidebar({
       {/* Logo */}
       <div className="px-6 pt-8 pb-6">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center text-xl"
-            style={{ background: 'linear-gradient(135deg,#7c3aed,#2563eb)' }}>🎓</div>
+          <AppIcon size={24} variant="square" className="rounded-xl" />
           <div>
             <p className="text-white font-bold text-lg leading-none">PeakGrade</p>
             <p className="text-[#4a5568] text-[10px] mt-0.5">Smart GPA Tracker</p>
@@ -127,8 +131,8 @@ function Sidebar({
               {user.photoURL ? <img src={user.photoURL} className="w-7 h-7 rounded-lg object-cover" alt="" /> : '👤'}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-white text-[10px] font-semibold truncate">{user.displayName || user.email?.split('@')[0] || 'User'}</p>
-              <p className="text-[#fbbf24] text-[9px]">★ Premium</p>
+              <p className="text-white text-[10px] font-semibold truncate">{profileName}</p>
+              <p className="text-[#fbbf24] text-[9px]">★ Beginner Scholar</p>
             </div>
           </div>
         )}
@@ -200,7 +204,7 @@ function TopBar({ screen, onBack, onAdmin, onSignOut, user }: { screen: Screen; 
         {/* Logo on mobile only when on root screen */}
         {isRoot && (
           <div className="flex items-center gap-2 lg:hidden">
-            <span className="text-lg">🎓</span>
+            <AppIcon size={18} variant="square" />
             <span className="text-white font-bold text-base">PeakGrade</span>
           </div>
         )}
@@ -234,7 +238,9 @@ function MainApp() {
   const [screen, setScreen] = useState<Screen>('home')
   const [history, setHistory] = useState<Screen[]>([])
   const [showAdmin, setShowAdmin] = useState(false)
+  const [showPromoAd, setShowPromoAd] = useState(true)
   const { user } = useAuth()
+  const profileName = getResolvedProfileName(user, 'User')
 
   const navigate = (s: Screen) => { setHistory(h => [...h, screen]); setScreen(s) }
   const goBack = () => { const prev = history[history.length - 1] ?? 'home'; setHistory(h => h.slice(0, -1)); setScreen(prev) }
@@ -257,7 +263,7 @@ function MainApp() {
 
   return (
     <div className="flex h-screen overflow-hidden" style={{ backgroundColor: '#070b12' }}>
-      <Sidebar active={screen} onNavigate={navTo} onAdmin={() => setShowAdmin(true)} onSignOut={handleSignOut} user={user} />
+      <Sidebar active={screen} onNavigate={navTo} onAdmin={() => setShowAdmin(true)} onSignOut={handleSignOut} user={user} profileName={profileName} />
 
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
         <TopBar screen={screen} onBack={goBack} onAdmin={() => setShowAdmin(true)} onSignOut={handleSignOut} user={user} />
@@ -268,10 +274,13 @@ function MainApp() {
           </div>
         </main>
 
+        <AdBanner />
+
         <BottomNav active={screen} onNavigate={navTo} />
       </div>
 
       {showAdmin && <AdminPanel onClose={() => setShowAdmin(false)} />}
+      <FullscreenAdModal isOpen={showPromoAd} onClose={() => setShowPromoAd(false)} variant="business" />
     </div>
   )
 }
@@ -280,6 +289,10 @@ function MainApp() {
 export default function App() {
   const { user, loading } = useAuth()
   const [splashDone, setSplashDone] = useState(false)
+
+  useEffect(() => {
+    void initializeAds()
+  }, [])
 
   // Always show splash first on load
   if (!splashDone) return <SplashScreen onDone={() => setSplashDone(true)} />

@@ -1,4 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useAuth } from '../context/AuthContext'
+import { getProfileData, saveProfileData } from '../profileData'
+import { getResolvedProfileName } from '../profileName'
 
 interface Field { label: string; key: string; type?: string; icon: string }
 
@@ -13,17 +16,56 @@ const FIELDS: Field[] = [
 ]
 
 const DEFAULT: Record<string, string> = {
-    name: 'Joshua Emmanuel', email: 'joshua@university.edu',
-    phone: '+234 800 000 0000', university: 'University of Lagos',
-    department: 'Computer Science', level: '400 Level', matric: 'CS/2021/0042',
+    name: '', email: '',
+    phone: '', university: '',
+    department: '', level: '', matric: '',
 }
 
 export default function PersonalInfoScreen() {
-    const [fields, setFields] = useState(DEFAULT)
+    const { user } = useAuth()
+    const [fields, setFields] = useState<Record<string, string>>(DEFAULT)
     const [editing, setEditing] = useState(false)
     const [saved, setSaved] = useState(false)
+    const profileName = getResolvedProfileName(user, 'User')
 
-    const handleSave = () => { setEditing(false); setSaved(true); setTimeout(() => setSaved(false), 2000) }
+    useEffect(() => {
+        if (!user) return
+        const profile = getProfileData(user.uid, profileName, user.email || '')
+        setFields({
+            name: profile.name || profileName,
+            email: profile.email || user.email || '',
+            phone: profile.phone || '',
+            university: profile.university || '',
+            department: profile.department || '',
+            level: profile.level || '',
+            matric: profile.matric || '',
+        })
+    }, [profileName, user])
+
+    const handleSave = async () => {
+        if (!user) return
+        const nextProfile = await saveProfileData(user.uid, {
+            name: fields.name || profileName,
+            email: fields.email || user.email || '',
+            phone: fields.phone || null,
+            university: fields.university || null,
+            department: fields.department || null,
+            level: fields.level || null,
+            matric: fields.matric || null,
+        }, profileName, user.email || '')
+        setFields({
+            name: nextProfile.name || profileName,
+            email: nextProfile.email || user.email || '',
+            phone: nextProfile.phone || '',
+            university: nextProfile.university || '',
+            department: nextProfile.department || '',
+            level: nextProfile.level || '',
+            matric: nextProfile.matric || '',
+        })
+        setEditing(false)
+        setSaved(true)
+        window.setTimeout(() => setSaved(false), 2000)
+    }
 
     return (
         <div className="flex flex-col lg:flex-row gap-6 px-4 sm:px-6 py-6 h-full overflow-y-auto">
@@ -37,7 +79,7 @@ export default function PersonalInfoScreen() {
                 <div
                     className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold"
                     style={{ backgroundColor: '#fbbf2418', border: '1px solid #fbbf2440', color: '#fbbf24' }}
-                >★ Premium Member</div>
+                >★ Beginner Scholar</div>
                 <button
                     onClick={() => setEditing(e => !e)}
                     className="px-5 py-2 rounded-xl text-sm font-semibold transition-all w-full lg:w-auto text-center"

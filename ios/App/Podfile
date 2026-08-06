@@ -1,0 +1,12 @@
+platform :ios, '13.0'
+
+target 'App' do
+  use_frameworks!
+
+  # Firebase Auth
+  pod 'Firebase/Auth'
+
+  # Google Sign-In
+  pod 'GoogleSignIn'
+
+end

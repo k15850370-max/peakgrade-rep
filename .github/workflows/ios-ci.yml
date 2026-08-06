@@ -1,0 +1,28 @@
+name: iOS CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Install CocoaPods
+      run: |
+        sudo gem install cocoapods
+
+    - name: Install pods
+      working-directory: ios/App
+      run: |
+        pod install --repo-update
+
+    - name: Build (Simulator)
+      run: |
+        xcodebuild -workspace ios/App/App.xcworkspace -scheme App -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 14' clean build CODE_SIGNING_ALLOWED=NO
